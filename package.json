@@ -1,0 +1,19 @@
+{
+  "name": "abelha-da-amazonia-admin",
+  "version": "1.0.0",
+  "description": "Painel Administrativo Exclusivo — Abelha da Amazônia (Pedidos, Mensagens, Estoque, PDV e Clientes)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "abelha-da-amazonia",
+    "admin",
+    "pedidos",
+    "mensagens",
+    "pdv",
+    "gestao"
+  ],
+  "author": "Ítalo Bergamin",
+  "license": "MIT"
+}
