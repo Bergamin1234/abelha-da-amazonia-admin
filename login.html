@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Acesso Administrativo — Abelha da Amazônia</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 antialiased">
+
+  <div class="w-full max-w-md">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Brand -->
+      <div class="text-center mb-8">
+        <img src="assets/img/site-icon.png" alt="Abelha da Amazônia" class="w-20 h-20 rounded-3xl mx-auto mb-4 shadow-xl border border-slate-700/60">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-bold uppercase tracking-widest mb-2">
+          <i class="fas fa-shield-halved"></i> Ambiente Administrativo
+        </span>
+        <h1 class="text-xl font-bold font-serif text-white">Abelha da Amazônia</h1>
+        <p class="text-xs text-slate-400 mt-1">Central de Pedidos, Mensagens, Estoque e PDV</p>
+      </div>
+
+      <!-- Error Alert -->
+      <div id="login-error" class="hidden mb-5 p-3 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs flex items-center gap-2">
+        <i class="fas fa-circle-exclamation text-red-400"></i>
+        <span id="login-error-text">Credenciais inválidas.</span>
+      </div>
+
+      <!-- Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="username" class="block text-xs font-semibold text-slate-300 mb-1.5">Usuário</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-xs"><i class="fas fa-user"></i></span>
+            <input type="text" id="username" required autocomplete="username" value="admin"
+                   class="w-full pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500">
+          </div>
+        </div>
+
+        <div>
+          <label for="password" class="block text-xs font-semibold text-slate-300 mb-1.5">Senha</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-xs"><i class="fas fa-key"></i></span>
+            <input type="password" id="password" required autocomplete="current-password" value="admin123"
+                   class="w-full pl-10 pr-10 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-amber-500">
+            <button type="button" id="toggle-pwd-btn" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 text-xs cursor-pointer">
+              <i class="fas fa-eye" id="toggle-pwd-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+          <input type="checkbox" id="remember-me" class="rounded border-slate-700 bg-slate-800 text-amber-500 focus:ring-amber-500">
+          <span>Manter conectado neste dispositivo (7 dias)</span>
+        </label>
+
+        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 text-[11px] text-slate-400 flex items-start gap-2">
+          <i class="fas fa-info-circle text-amber-400 mt-0.5"></i>
+          <div>
+            <span>Acesso inicial padrão:</span>
+            <div class="font-mono text-slate-300 mt-0.5">Usuário: <strong class="text-amber-400">admin</strong> | Senha: <strong class="text-amber-400">admin123</strong></div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>Entrar no Painel</span>
+          <i class="fas fa-arrow-right text-[11px]"></i>
+        </button>
+      </form>
+
+      <div class="text-center mt-6 pt-5 border-t border-slate-800">
+        <a href="https://abelha-da-amazonia.vercel.app/" target="_blank" class="text-xs text-slate-400 hover:text-amber-400 transition inline-flex items-center gap-1.5">
+          <i class="fas fa-store text-[11px]"></i>
+          <span>Abrir Loja Pública (abelha-da-amazonia.vercel.app)</span>
+        </a>
+      </div>
+    </div>
+
+    <p class="text-center mt-5 text-[11px] text-slate-500">&copy; 2026 Abelha da Amazônia • Painel Administrativo Separado</p>
+  </div>
+
+  <script src="assets/js/auth.js"></script>
+  <script>
+    AdminAuth.redirectIfAuthenticated();
+
+    document.getElementById('toggle-pwd-btn').addEventListener('click', () => {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('toggle-pwd-icon');
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      icon.classList.toggle('fa-eye', !isPwd);
+      icon.classList.toggle('fa-eye-slash', isPwd);
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = AdminAuth.login(
+        document.getElementById('username').value,
+        document.getElementById('password').value,
+        document.getElementById('remember-me').checked
+      );
+      if (res.success) {
+        window.location.href = 'index.html';
+      } else {
+        document.getElementById('login-error-text').textContent = res.message;
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

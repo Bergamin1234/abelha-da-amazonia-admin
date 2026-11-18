@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel Administrativo — Abelha da Amazônia</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex">
+
+  <!-- Mobile Backdrop -->
+  <div id="sidebar-backdrop" onclick="AdminApp.toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static flex-shrink-0 no-print">
+    <!-- Brand -->
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="assets/img/site-icon.png" alt="Abelha da Amazônia" class="w-10 h-10 rounded-xl shadow-md flex-shrink-0">
+        <div>
+          <h2 class="text-sm font-bold font-serif text-white leading-tight">Abelha da Amazônia</h2>
+          <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">Admin Central</span>
+        </div>
+      </div>
+      <button onclick="AdminApp.toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white cursor-pointer">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 p-3.5 space-y-1 overflow-y-auto">
+      <button data-tab="dashboard" class="admin-nav-btn admin-sidebar-link active w-full cursor-pointer">
+        <span class="flex items-center gap-3"><i class="fas fa-chart-pie w-4 text-center"></i> Visão Geral</span>
+      </button>
+
+      <button data-tab="orders" class="admin-nav-btn admin-sidebar-link w-full cursor-pointer">
+        <span class="flex items-center gap-3"><i class="fas fa-shopping-bag w-4 text-center"></i> Pedidos & Vendas</span>
+        <span id="sidebar-orders-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950">0</span>
+      </button>
+
+      <button data-tab="messages" class="admin-nav-btn admin-sidebar-link w-full cursor-pointer">
+        <span class="flex items-center gap-3"><i class="fas fa-envelope-open-text w-4 text-center"></i> Mensagens</span>
+        <span id="sidebar-msg-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500 text-white">0</span>
+      </button>
+
+      <button data-tab="products" class="admin-nav-btn admin-sidebar-link w-full cursor-pointer">
+        <span class="flex items-center gap-3"><i class="fas fa-boxes-stacked w-4 text-center"></i> Produtos & Estoque</span>
+      </button>
+
+      <button data-tab="pos" class="admin-nav-btn admin-sidebar-link w-full cursor-pointer">
+        <span class="flex items-center gap-3"><i class="fas fa-cash-register w-4 text-center text-amber-400"></i> Nova Venda (PDV)</span>
+      </button>
+
+      <button data-tab="clients" class="admin-nav-btn admin-sidebar-link w-full cursor-pointer">
+        <span class="flex items-center gap-3"><i class="fas fa-users w-4 text-center"></i> Clientes (CRM)</span>
+      </button>
+
+      <button data-tab="settings" class="admin-nav-btn admin-sidebar-link w-full cursor-pointer">
+        <span class="flex items-center gap-3"><i class="fas fa-sliders w-4 text-center"></i> Configurações</span>
+      </button>
+    </nav>
+
+    <!-- Footer Links -->
+    <div class="p-4 border-t border-slate-800 space-y-1.5">
+      <a id="sidebar-store-link" href="https://abelha-da-amazonia.vercel.app/" target="_blank"
+         class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
+        <i class="fas fa-external-link-alt text-amber-400"></i>
+        <span>Abrir Loja Oficial</span>
+      </a>
+      <button onclick="AdminAuth.logout()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition text-left cursor-pointer">
+        <i class="fas fa-right-from-bracket"></i>
+        <span>Sair do Painel</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-y-auto no-print">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button onclick="AdminApp.toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 id="page-title" class="text-lg font-bold font-serif text-slate-900">Visão Geral Executiva</h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="AdminApp.openNewMessageModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+          <i class="fas fa-comment-medical text-amber-600"></i>
+          <span>Registrar Mensagem</span>
+        </button>
+        <button onclick="AdminApp.switchTab('pos')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs cursor-pointer">
+          <i class="fas fa-plus"></i>
+          <span>Nova Venda</span>
+        </button>
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+          <img src="assets/img/site-icon.png" alt="Admin" class="w-8 h-8 rounded-full shadow-xs">
+          <div class="hidden md:block">
+            <span id="admin-user-name" class="text-xs font-bold text-slate-900 block leading-tight">Administrador</span>
+            <span class="text-[10px] text-emerald-600 font-semibold block">Sessão Protegida</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sections -->
+    <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- =============================================================== -->
+      <!-- 1. DASHBOARD -->
+      <!-- =============================================================== -->
+      <section id="section-dashboard" class="admin-section space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="admin-card p-5 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Faturamento Confirmado</span>
+              <h3 id="kpi-revenue" class="text-2xl font-bold font-serif text-slate-900 mt-1">R$ 0,00</h3>
+              <span id="kpi-pending-revenue" class="text-[11px] text-amber-600 font-semibold mt-1 block">Pendentes: R$ 0,00</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+              <i class="fas fa-sack-dollar"></i>
+            </div>
+          </div>
+
+          <div class="admin-card p-5 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total de Pedidos</span>
+              <h3 id="kpi-orders" class="text-2xl font-bold font-serif text-slate-900 mt-1">0</h3>
+              <span id="kpi-pending-orders" class="text-[11px] text-amber-600 font-semibold mt-1 block">0 pendente(s)</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+              <i class="fas fa-shopping-bag"></i>
+            </div>
+          </div>
+
+          <div class="admin-card p-5 flex items-center justify-between cursor-pointer hover:border-amber-300 transition" onclick="AdminApp.switchTab('messages')">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mensagens Não Lidas</span>
+              <h3 id="kpi-messages" class="text-2xl font-bold font-serif text-red-600 mt-1">0</h3>
+              <span id="kpi-messages-total" class="text-[11px] text-slate-500 font-semibold mt-1 block">0 no total</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl">
+              <i class="fas fa-envelope-open-text"></i>
+            </div>
+          </div>
+
+          <div class="admin-card p-5 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Estoque em Alerta</span>
+              <h3 id="kpi-low-stock" class="text-2xl font-bold font-serif text-slate-900 mt-1">0</h3>
+              <span id="kpi-avg-ticket" class="text-[11px] text-blue-600 font-semibold mt-1 block">Ticket médio: R$ 0,00</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+              <i class="fas fa-boxes-stacked"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Pipeline -->
+        <div class="admin-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Pipeline de Pedidos por Status</h4>
+            <button onclick="AdminApp.switchTab('orders')" class="text-xs font-bold text-amber-600 hover:underline cursor-pointer">Gerenciar todos →</button>
+          </div>
+          <div id="dashboard-status-pipeline" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </div>
+
+        <!-- Two Columns: Recent Orders + Recent Messages -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 admin-card overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Últimos Pedidos</h4>
+              <button onclick="AdminApp.switchTab('orders')" class="text-xs font-semibold text-amber-600 hover:underline cursor-pointer">Ver todos</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">Pedido</th>
+                    <th class="py-3 px-4">Cliente</th>
+                    <th class="py-3 px-4">Total</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-recent-orders"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 admin-card p-5 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Mensagens Recentes</h4>
+              <button onclick="AdminApp.switchTab('messages')" class="text-xs font-semibold text-amber-600 hover:underline cursor-pointer">Abrir caixa →</button>
+            </div>
+            <div id="dashboard-recent-messages" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 2. PEDIDOS & VENDAS -->
+      <!-- =============================================================== -->
+      <section id="section-orders" class="admin-section hidden space-y-5">
+        <div class="admin-card p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold font-serif text-slate-900">Pedidos & Vendas</h3>
+              <p id="orders-count" class="text-xs text-slate-500">Carregando...</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-status="all" onclick="AdminApp.filterOrders('all')" class="order-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white cursor-pointer">Todos</button>
+              <button data-status="Pendente" onclick="AdminApp.filterOrders('Pendente')" class="order-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Pendente</button>
+              <button data-status="Pago" onclick="AdminApp.filterOrders('Pago')" class="order-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Pago</button>
+              <button data-status="Em Separação" onclick="AdminApp.filterOrders('Em Separação')" class="order-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Em Separação</button>
+              <button data-status="Enviado" onclick="AdminApp.filterOrders('Enviado')" class="order-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Enviado</button>
+              <button data-status="Entregue" onclick="AdminApp.filterOrders('Entregue')" class="order-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Entregue</button>
+              <button data-status="Cancelado" onclick="AdminApp.filterOrders('Cancelado')" class="order-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Cancelado</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="relative flex-1 min-w-[240px] max-w-md">
+              <input type="text" id="orders-search" placeholder="Buscar por #ID, cliente, WhatsApp ou código de rastreio..."
+                     class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+              <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            </div>
+            <button onclick="AdminApp.switchTab('pos')" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer">
+              <i class="fas fa-plus mr-1"></i> Registrar Pedido / PDV
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4">ID / Canal</th>
+                  <th class="py-3 px-4">Cliente</th>
+                  <th class="py-3 px-4">Data</th>
+                  <th class="py-3 px-4">Rastreio</th>
+                  <th class="py-3 px-4">Pgto</th>
+                  <th class="py-3 px-4">Total</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 3. CENTRAL DE MENSAGENS & ATENDIMENTO -->
+      <!-- =============================================================== -->
+      <section id="section-messages" class="admin-section hidden space-y-5">
+        <div class="admin-card p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold font-serif text-slate-900">Central de Mensagens & Atendimento</h3>
+              <p id="messages-count" class="text-xs text-slate-500">Carregando...</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-status="all" onclick="AdminApp.filterMessages('all')" class="msg-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white cursor-pointer">Todas</button>
+              <button data-status="Não Lida" onclick="AdminApp.filterMessages('Não Lida')" class="msg-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Não Lidas</button>
+              <button data-status="Em Atendimento" onclick="AdminApp.filterMessages('Em Atendimento')" class="msg-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Em Atendimento</button>
+              <button data-status="Respondida" onclick="AdminApp.filterMessages('Respondida')" class="msg-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Respondidas</button>
+              <button data-status="Arquivada" onclick="AdminApp.filterMessages('Arquivada')" class="msg-filter-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Arquivadas</button>
+              <button onclick="AdminApp.openNewMessageModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                <i class="fas fa-plus mr-1"></i> Nova Mensagem
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Category Filter -->
+          <div class="flex flex-wrap gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+              <input type="text" id="messages-search" placeholder="Buscar por cliente, assunto, conteúdo ou nº do pedido..."
+                     class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+              <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            </div>
+            <select id="messages-category-filter" class="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+              <option value="all">Todas as categorias</option>
+              <option value="Dúvida">Dúvida</option>
+              <option value="Pedido">Pedido</option>
+              <option value="Atacado / Revenda">Atacado / Revenda</option>
+              <option value="Suporte">Suporte</option>
+            </select>
+          </div>
+
+          <!-- Split Inbox -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+            <div id="messages-list" class="lg:col-span-5 space-y-2.5 max-h-[650px] overflow-y-auto pr-1"></div>
+            <div id="message-reader" class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 4. PRODUTOS & ESTOQUE -->
+      <!-- =============================================================== -->
+      <section id="section-products" class="admin-section hidden space-y-5">
+        <div class="admin-card p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold font-serif text-slate-900">Catálogo de Produtos & Estoque</h3>
+              <p id="products-count" class="text-xs text-slate-500">Carregando...</p>
+            </div>
+            <button onclick="AdminApp.openProductModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer">
+              <i class="fas fa-plus mr-1"></i> Cadastrar Produto
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <div class="relative flex-1 min-w-[220px] max-w-md">
+              <input type="text" id="products-search" placeholder="Buscar produto por nome ou descrição..."
+                     class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+              <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            </div>
+            <select id="products-category-filter" class="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="all">Todas as categorias</option>
+              <option value="mel">Mel Puro</option>
+              <option value="propolis">Extratos & Própolis</option>
+              <option value="favos">Favos Naturais</option>
+              <option value="kits">Kits Especiais</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4">Foto</th>
+                  <th class="py-3 px-4">Produto</th>
+                  <th class="py-3 px-4">Preço</th>
+                  <th class="py-3 px-4">Estoque</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 5. PDV (PONTO DE VENDA) -->
+      <!-- =============================================================== -->
+      <section id="section-pos" class="admin-section hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 admin-card p-6 space-y-4">
+            <div class="pb-3 border-b border-slate-100">
+              <h3 class="text-base font-bold font-serif text-slate-900">Catálogo Rápido — Clique para Adicionar</h3>
+              <p class="text-xs text-slate-500">Registre vendas presenciais, de WhatsApp ou Instagram com baixa automática no estoque</p>
+            </div>
+            <div id="pos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[600px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="lg:col-span-5 admin-card p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">Itens da Venda</h4>
+                <button onclick="AdminApp.clearPOS()" class="text-xs text-red-500 hover:underline font-semibold cursor-pointer">Limpar</button>
+              </div>
+              <div id="pos-cart-items" class="space-y-2 py-3 max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-slate-100 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nome do Cliente</label>
+                <input type="text" id="pos-customer-name" placeholder="Ex: Maria Souza (ou deixe vazio para Balcão)"
+                       class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">WhatsApp</label>
+                  <input type="text" id="pos-customer-phone" placeholder="(69) 99999-9999"
+                         class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Canal da Venda</label>
+                  <select id="pos-channel" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                    <option value="PDV Balcão">PDV Balcão</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="Loja Online">Loja Online</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Pagamento</label>
+                  <select id="pos-payment" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                    <option value="pix">Pix</option>
+                    <option value="dinheiro">Dinheiro</option>
+                    <option value="cartao">Cartão</option>
+                    <option value="boleto">Boleto</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Status</label>
+                  <select id="pos-status" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                    <option value="Entregue">Entregue</option>
+                    <option value="Pago">Pago</option>
+                    <option value="Pendente">Pendente</option>
+                    <option value="Em Separação">Em Separação</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Desconto (R$)</label>
+                  <input type="number" step="0.01" min="0" value="0" id="pos-discount" oninput="AdminApp.renderPOSCart()"
+                         class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Observações (opcional)</label>
+                <input type="text" id="pos-notes" placeholder="Ex: Retirada às 16h"
+                       class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              </div>
+
+              <div class="flex items-center justify-between p-4 bg-amber-50 rounded-2xl border border-amber-200">
+                <span class="font-bold text-amber-900 uppercase tracking-wider">Total:</span>
+                <span id="pos-total" class="text-2xl font-serif font-bold text-amber-700">R$ 0,00</span>
+              </div>
+
+              <button onclick="AdminApp.finishPOSSale()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fas fa-check-circle text-base"></i>
+                <span>Finalizar Venda e Abater Estoque</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 6. BASE DE CLIENTES (CRM) -->
+      <!-- =============================================================== -->
+      <section id="section-clients" class="admin-section hidden space-y-5">
+        <div class="admin-card p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold font-serif text-slate-900">Base Consolidada de Clientes</h3>
+              <p id="clients-count" class="text-xs text-slate-500">Carregando...</p>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <input type="text" id="clients-search" placeholder="Buscar cliente, cidade ou telefone..."
+                     class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+              <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4">Cliente</th>
+                  <th class="py-3 px-4">Contato</th>
+                  <th class="py-3 px-4">Cidade / Canal</th>
+                  <th class="py-3 px-4 text-center">Pedidos</th>
+                  <th class="py-3 px-4 text-center">Mensagens</th>
+                  <th class="py-3 px-4">Total Gasto</th>
+                  <th class="py-3 px-4 text-right">Contato Direto</th>
+                </tr>
+              </thead>
+              <tbody id="clients-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 7. CONFIGURAÇÕES, SEGURANÇA & BACKUP -->
+      <!-- =============================================================== -->
+      <section id="section-settings" class="admin-section hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="admin-card p-6 space-y-4">
+            <h3 class="text-base font-bold font-serif text-slate-900 pb-3 border-b border-slate-100">Dados Comerciais & Pix</h3>
+            <form onsubmit="AdminApp.saveSettings(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nome da Empresa</label>
+                <input type="text" id="set-company" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">URL da Loja Pública</label>
+                <input type="url" id="set-store-url" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Telefone / WhatsApp</label>
+                  <input type="text" id="set-phone" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">E-mail</label>
+                  <input type="email" id="set-email" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Instagram Oficial</label>
+                <input type="url" id="set-instagram" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Chave Pix</label>
+                  <input type="text" id="set-pix-key" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Titular do Pix</label>
+                  <input type="text" id="set-pix-name" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Endereço da Sede / Apiário</label>
+                <input type="text" id="set-address" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              </div>
+              <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold cursor-pointer">
+                Salvar Configurações
+              </button>
+            </form>
+          </div>
+
+          <div class="space-y-6">
+            <div class="admin-card p-6 space-y-4">
+              <h3 class="text-base font-bold font-serif text-slate-900 pb-3 border-b border-slate-100">Alterar Senha de Acesso</h3>
+              <form onsubmit="AdminApp.updateAdminPassword(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Senha Atual</label>
+                  <input type="password" id="pwd-current" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Nova Senha (mínimo 6 caracteres)</label>
+                  <input type="password" id="pwd-new" required minlength="6" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold cursor-pointer">
+                  Atualizar Senha
+                </button>
+              </form>
+            </div>
+
+            <div class="admin-card p-6 space-y-3 text-xs">
+              <h3 class="text-base font-bold font-serif text-slate-900 pb-2 border-b border-slate-100">Backup & Restauração (JSON)</h3>
+              <p class="text-slate-500">Exporte todos os pedidos, mensagens, produtos e configurações ou importe um backup anterior.</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="AdminApp.exportBackup()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl cursor-pointer">
+                  <i class="fas fa-download mr-1"></i> Exportar JSON
+                </button>
+                <label class="px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-xl cursor-pointer">
+                  <i class="fas fa-upload mr-1"></i> Importar JSON
+                  <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden">
+                </label>
+                <button onclick="AdminApp.resetDemoData()" class="px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded-xl cursor-pointer">
+                  <i class="fas fa-rotate-left mr-1"></i> Restaurar Padrões
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Detalhes do Pedido -->
+  <div id="order-detail-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+      <button onclick="AdminApp.closeOrderDetail()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+        <i class="fas fa-times text-xs"></i>
+      </button>
+      <div id="order-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Nova Mensagem / Registro de Atendimento -->
+  <div id="new-message-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+      <button onclick="AdminApp.closeNewMessageModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+        <i class="fas fa-times text-xs"></i>
+      </button>
+      <h3 class="text-lg font-bold font-serif text-slate-900 mb-4 pb-2 border-b border-slate-100">Registrar Nova Mensagem / Atendimento</h3>
+      <form id="new-message-form" onsubmit="AdminApp.saveNewMessage(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nome do Cliente *</label>
+          <input type="text" id="msg-sender-name" required placeholder="Ex: João Pedro" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">WhatsApp / Telefone</label>
+            <input type="text" id="msg-sender-phone" placeholder="(69) 99999-9999" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">E-mail</label>
+            <input type="email" id="msg-sender-email" placeholder="cliente@email.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Canal</label>
+            <select id="msg-channel" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Site / Contato">Site / Contato</option>
+              <option value="E-mail">E-mail</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Categoria</label>
+            <select id="msg-category" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+              <option value="Dúvida">Dúvida</option>
+              <option value="Pedido">Pedido</option>
+              <option value="Atacado / Revenda">Atacado / Revenda</option>
+              <option value="Suporte">Suporte</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Pedido (opc.)</label>
+            <input type="text" id="msg-order-id" placeholder="ABZ-2026-1042" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Assunto</label>
+          <input type="text" id="msg-subject" placeholder="Ex: Orçamento de 10 potes de mel" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Mensagem *</label>
+          <textarea id="msg-body" rows="4" required placeholder="Conteúdo recebido do cliente..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="AdminApp.closeNewMessageModal()" class="px-4 py-2 bg-slate-100 rounded-xl font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold cursor-pointer">Salvar Mensagem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Produto -->
+  <div id="product-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+      <button onclick="AdminApp.closeProductModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+        <i class="fas fa-times text-xs"></i>
+      </button>
+      <h3 id="product-modal-title" class="text-lg font-bold font-serif text-slate-900 mb-4 pb-2 border-b border-slate-100">Produto</h3>
+      <form id="product-form" onsubmit="AdminApp.saveProduct(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="prod-id">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nome *</label>
+          <input type="text" id="prod-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Categoria</label>
+            <select id="prod-category" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+              <option value="mel">Mel Puro</option>
+              <option value="propolis">Extratos & Própolis</option>
+              <option value="favos">Favos Naturais</option>
+              <option value="kits">Kits Especiais</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Selo (opcional)</label>
+            <input type="text" id="prod-badge" placeholder="Ex: Mais Vendido" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Preço (R$) *</label>
+            <input type="number" step="0.01" min="0" id="prod-price" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">De (R$)</label>
+            <input type="number" step="0.01" min="0" id="prod-original-price" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Estoque *</label>
+            <input type="number" min="0" id="prod-stock" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Caminho ou URL da Imagem</label>
+          <input type="text" id="prod-image" placeholder="assets/img/products/mel-pote-1kg.jpg" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Descrição</label>
+          <textarea id="prod-description" rows="3" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="AdminApp.closeProductModal()" class="px-4 py-2 bg-slate-100 rounded-xl font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold cursor-pointer">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Área dedicada para Impressão de Recibos / Etiquetas -->
+  <div id="print-area" class="hidden print:block"></div>
+
+  <!-- Scripts em Camadas (Seed -> Repository -> Auth -> Services -> UI -> App) -->
+  <script src="assets/js/seed.js"></script>
+  <script src="assets/js/repository.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/services.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
