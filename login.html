@@ -2,13 +2,21 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Abelha Admin">
   <meta name="robots" content="noindex, nofollow">
   <title>Acesso Administrativo — Abelha da Amazônia</title>
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/pwa.css">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 antialiased">
 
@@ -74,7 +82,11 @@
         </button>
       </form>
 
-      <div class="text-center mt-6 pt-5 border-t border-slate-800">
+      <div class="text-center mt-6 pt-5 border-t border-slate-800 flex flex-col items-center gap-2.5">
+        <button type="button" data-pwa-install class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-800 border border-amber-500/30 text-amber-400 hover:text-amber-300 text-xs font-semibold transition cursor-pointer">
+          <i class="fas fa-mobile-screen-button text-[11px]"></i>
+          <span>Baixar App no Celular</span>
+        </button>
         <a href="https://abelha-da-amazonia.vercel.app/" target="_blank" class="text-xs text-slate-400 hover:text-amber-400 transition inline-flex items-center gap-1.5">
           <i class="fas fa-store text-[11px]"></i>
           <span>Abrir Loja Pública (abelha-da-amazonia.vercel.app)</span>
@@ -113,5 +125,6 @@
       }
     });
   </script>
+  <script src="assets/js/pwa.js"></script>
 </body>
 </html>
